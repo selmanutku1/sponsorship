@@ -1,0 +1,6 @@
+{
+  "name": "Sponsorship",
+  "description": "Markaları doğrulanmış sporcular, kulüpler ve spor etkinlikleriyle doğrudan buluşturan veri odaklı sponsorluk pazaryeri ve kampanya yönetim platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

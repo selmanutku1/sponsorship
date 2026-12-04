@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink: #072B33;
+  --color-ink-muted: #46626A;
+  --color-ink-subtle: #647F87;
+  --color-canvas: #F3F8F9;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #EAF2F4;
+  --color-line: #DAE6E9;
+  --color-teal-deep: #062D36;
+  --color-teal-mid: #0C4B57;
+  --color-accent: #137A5E;
+  --color-accent-hover: #0E634C;
+  --color-lime: #74CC1C;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-ocean-surface {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(28, 138, 146, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 82% 76%, rgba(116, 204, 28, 0.14) 0%, transparent 45%),
+    linear-gradient(135deg, #062B34 0%, #0C4955 52%, #07333D 100%);
+}
+
+.cta-luminous {
+  background: linear-gradient(95deg, #259B78 0%, #52B834 55%, #72CA1C 100%);
+  box-shadow: 0 10px 28px -8px rgba(114, 202, 28, 0.45);
+}
+
+.cta-luminous:hover {
+  background: linear-gradient(95deg, #2BAE87 0%, #5CC63B 55%, #7ED624 100%);
+  box-shadow: 0 14px 32px -8px rgba(114, 202, 28, 0.58);
+}
+
+.soft-card {
+  box-shadow: 0 12px 32px -18px rgba(7, 43, 51, 0.12);
+}
+
+@keyframes hero-marquee-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes hero-marquee-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-marquee-track {
+  will-change: transform;
+}
+
+.hero-marquee-up {
+  animation: hero-marquee-up 26s linear infinite;
+}
+
+.hero-marquee-down {
+  animation: hero-marquee-down 30s linear infinite;
+}
+
+.hero-marquee-up-slow {
+  animation: hero-marquee-up 34s linear infinite;
+}
+
+.hero-marquee-stage:hover .hero-marquee-track,
+.hero-marquee-stage:focus-within .hero-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-marquee-up,
+  .hero-marquee-down,
+  .hero-marquee-up-slow {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

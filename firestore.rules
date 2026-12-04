@@ -1,0 +1,474 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'selmanutkumarmara@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidSport(sport) {
+      return sport in [
+        'Basketbol',
+        'Futbol',
+        'Tenis',
+        'Atletizm',
+        'Motor Sporları',
+        'Voleybol',
+        'Espor'
+      ];
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidUserAccount(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'accountType', 'companyOrOrg',
+          'industryOrSport', 'websiteUrl', 'onboardingCompleted',
+          'shortlistIds', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'accountType', 'companyOrOrg',
+          'industryOrSport', 'websiteUrl', 'onboardingCompleted',
+          'shortlistIds', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+        data.accountType in ['brand', 'athlete', 'agent', 'team_event'] &&
+        data.companyOrOrg is string && data.companyOrOrg.size() <= 100 &&
+        data.industryOrSport is string && data.industryOrSport.size() <= 60 &&
+        data.websiteUrl is string && data.websiteUrl.size() <= 200 &&
+        data.onboardingCompleted is bool &&
+        data.shortlistIds is list && data.shortlistIds.size() <= 50 &&
+        (data.shortlistIds.size() == 0 || (data.shortlistIds[0] is string && data.shortlistIds[0].size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTalentProfile(data) {
+      return data.keys().hasAll([
+          'ownerId', 'managerName', 'name', 'roleOrLeague', 'entityType',
+          'sport', 'location', 'bio', 'socialHandle', 'totalFollowers',
+          'engagementRate', 'startingBudgetUsd', 'channels', 'visibility',
+          'verificationStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'managerName', 'name', 'roleOrLeague', 'entityType',
+          'sport', 'location', 'bio', 'socialHandle', 'totalFollowers',
+          'engagementRate', 'startingBudgetUsd', 'channels', 'visibility',
+          'verificationStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.managerName is string && data.managerName.size() <= 80 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.roleOrLeague is string && data.roleOrLeague.size() >= 2 && data.roleOrLeague.size() <= 100 &&
+        data.entityType in ['Sporcu', 'Kulüp', 'Etkinlik'] &&
+        isValidSport(data.sport) &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 80 &&
+        data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 600 &&
+        data.socialHandle is string && data.socialHandle.size() <= 80 &&
+        data.totalFollowers is number && data.totalFollowers >= 100 && data.totalFollowers <= 500000000 &&
+        data.engagementRate is number && data.engagementRate >= 0.1 && data.engagementRate <= 50 &&
+        data.startingBudgetUsd is number && data.startingBudgetUsd >= 250 && data.startingBudgetUsd <= 2000000 &&
+        data.channels is list && data.channels.size() >= 1 && data.channels.size() <= 8 &&
+        data.channels[0] is string && data.channels[0].size() <= 60 &&
+        data.visibility in ['public', 'draft'] &&
+        data.verificationStatus in ['Doğrulama Bekliyor', 'Doğrulandı'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'brandName', 'objective', 'sports',
+          'channels', 'budgetUsd', 'deadline', 'status',
+          'deliverableSummary', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'title', 'brandName', 'objective', 'sports',
+          'channels', 'budgetUsd', 'deadline', 'status',
+          'deliverableSummary', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.ownerId) &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 120 &&
+        data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80 &&
+        data.objective is string && data.objective.size() >= 10 && data.objective.size() <= 600 &&
+        data.sports is list && data.sports.size() >= 1 && data.sports.size() <= 7 &&
+        data.sports[0] is string && data.sports[0].size() <= 40 &&
+        data.channels is list && data.channels.size() >= 1 && data.channels.size() <= 8 &&
+        data.channels[0] is string && data.channels[0].size() <= 60 &&
+        data.budgetUsd is number && data.budgetUsd >= 1000 && data.budgetUsd <= 5000000 &&
+        data.deadline is string && data.deadline.size() >= 8 && data.deadline.size() <= 20 &&
+        data.status in ['Yayında', 'Değerlendirmede', 'Tamamlandı'] &&
+        data.deliverableSummary is string && data.deliverableSummary.size() >= 5 && data.deliverableSummary.size() <= 240 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCampaignApplication(data, campaignId) {
+      return data.keys().hasAll([
+          'campaignId', 'campaignOwnerId', 'applicantUid', 'propertyId',
+          'propertyName', 'sport', 'followers', 'engagementRate',
+          'proposedFeeUsd', 'pitchNote', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'campaignId', 'campaignOwnerId', 'applicantUid', 'propertyId',
+          'propertyName', 'sport', 'followers', 'engagementRate',
+          'proposedFeeUsd', 'pitchNote', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.campaignId is string && data.campaignId == campaignId && isValidId(data.campaignId) &&
+        isValidId(data.campaignOwnerId) &&
+        isValidId(data.applicantUid) &&
+        isValidId(data.propertyId) &&
+        data.propertyName is string && data.propertyName.size() >= 2 && data.propertyName.size() <= 80 &&
+        isValidSport(data.sport) &&
+        data.followers is number && data.followers >= 100 && data.followers <= 500000000 &&
+        data.engagementRate is number && data.engagementRate >= 0.1 && data.engagementRate <= 50 &&
+        data.proposedFeeUsd is number && data.proposedFeeUsd >= 250 && data.proposedFeeUsd <= 2000000 &&
+        data.pitchNote is string && data.pitchNote.size() >= 10 && data.pitchNote.size() <= 600 &&
+        data.status in ['Beklemede', 'Kısa Listede', 'Onaylandı', 'Reddedildi'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDirectOffer(data) {
+      return data.keys().hasAll([
+          'brandUid', 'brandName', 'recipientUid', 'propertyId',
+          'propertyName', 'sport', 'deliverableLabel', 'budgetUsd',
+          'campaignNote', 'escrowStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandUid', 'brandName', 'recipientUid', 'propertyId',
+          'propertyName', 'sport', 'deliverableLabel', 'budgetUsd',
+          'campaignNote', 'escrowStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.brandUid) &&
+        data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80 &&
+        isValidId(data.recipientUid) &&
+        isValidId(data.propertyId) &&
+        data.propertyName is string && data.propertyName.size() >= 2 && data.propertyName.size() <= 80 &&
+        data.sport is string && data.sport.size() >= 2 && data.sport.size() <= 40 &&
+        data.deliverableLabel is string && data.deliverableLabel.size() >= 3 && data.deliverableLabel.size() <= 140 &&
+        data.budgetUsd is number && data.budgetUsd >= 250 && data.budgetUsd <= 2000000 &&
+        data.campaignNote is string && data.campaignNote.size() >= 10 && data.campaignNote.size() <= 600 &&
+        data.escrowStatus in [
+          'Emanet Onayı Bekliyor',
+          'Emanet Hesabında Güvende',
+          'Tamamlandı',
+          'İptal Edildi'
+        ] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidConsultationLead(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'company', 'plan', 'budgetRange',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'email', 'company', 'plan', 'budgetRange',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$') &&
+        data.company is string && data.company.size() >= 2 && data.company.size() <= 100 &&
+        data.plan is string && data.plan.size() >= 2 && data.plan.size() <= 60 &&
+        data.budgetRange is string && data.budgetRange.size() >= 2 && data.budgetRange.size() <= 60 &&
+        data.status in ['Yeni', 'İletişime Geçildi', 'Tamamlandı'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Admins Registry (Read-only self check; never writable via client SDK)
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && request.auth.uid == uid;
+      allow list, create, update, delete: if false;
+    }
+
+    // 5. Private User Accounts (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            request.auth.uid == userId &&
+            incoming().email == existing().email &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'accountType', 'companyOrOrg', 'industryOrSport',
+              'websiteUrl', 'onboardingCompleted', 'shortlistIds', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // 6. Marketplace Profiles (Athletes, Clubs, Events, Agent Rosters)
+    match /profiles/{profileId} {
+      allow get: if isValidId(profileId) && (
+        resource.data.visibility == 'public' ||
+        (isVerifiedUser() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin()
+      );
+
+      allow list: if resource.data.visibility == 'public' ||
+        (isVerifiedUser() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(profileId) &&
+        isValidTalentProfile(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().verificationStatus == 'Doğrulama Bekliyor' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(profileId) &&
+        isValidTalentProfile(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          // Action 1: Admin Verification Review
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'visibility', 'updatedAt'])
+          ) ||
+          // Action 2: Owner Profile Edit (Cannot self-verify)
+          (
+            existing().ownerId == request.auth.uid &&
+            incoming().verificationStatus == existing().verificationStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'managerName', 'name', 'roleOrLeague', 'entityType', 'sport',
+              'location', 'bio', 'socialHandle', 'totalFollowers',
+              'engagementRate', 'startingBudgetUsd', 'channels', 'visibility', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(profileId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // 7. Brand Campaigns & Master-Gated Applications Subcollection
+    match /campaigns/{campaignId} {
+      allow get: if isValidId(campaignId) && (
+        resource.data.status in ['Yayında', 'Değerlendirmede'] ||
+        (isVerifiedUser() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin()
+      );
+
+      allow list: if resource.data.status in ['Yayında', 'Değerlendirmede'] ||
+        (isVerifiedUser() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(campaignId) &&
+        isValidCampaign(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().status == 'Yayında' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(campaignId) &&
+        isValidCampaign(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            existing().ownerId == request.auth.uid &&
+            existing().status != 'Tamamlandı' &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'objective', 'sports', 'channels', 'budgetUsd',
+              'deadline', 'status', 'deliverableSummary', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(campaignId) && (
+        existing().ownerId == request.auth.uid || isAdmin()
+      );
+
+      match /applications/{applicationId} {
+        allow get: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(applicationId) && (
+            resource.data.applicantUid == request.auth.uid ||
+            resource.data.campaignOwnerId == request.auth.uid ||
+            isAdmin()
+          );
+
+        allow list: if isVerifiedUser() && (
+          resource.data.applicantUid == request.auth.uid ||
+          resource.data.campaignOwnerId == request.auth.uid ||
+          isAdmin()
+        );
+
+        allow create: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(applicationId) &&
+          isValidCampaignApplication(incoming(), campaignId) &&
+          incoming().applicantUid == request.auth.uid &&
+          incoming().status == 'Beklemede' &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/campaigns/$(campaignId)) &&
+          get(/databases/$(database)/documents/campaigns/$(campaignId)).data.status != 'Tamamlandı' &&
+          get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId == incoming().campaignOwnerId;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(applicationId) &&
+          isValidCampaignApplication(incoming(), campaignId) &&
+          incoming().campaignId == existing().campaignId &&
+          incoming().campaignOwnerId == existing().campaignOwnerId &&
+          incoming().applicantUid == existing().applicantUid &&
+          incoming().propertyId == existing().propertyId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (
+              // Action 1: Brand Owner reviews pending/shortlisted application
+              existing().status in ['Beklemede', 'Kısa Listede'] &&
+              exists(/databases/$(database)/documents/campaigns/$(campaignId)) &&
+              get(/databases/$(database)/documents/campaigns/$(campaignId)).data.ownerId == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) ||
+            (
+              // Action 2: Applicant updates pitch while still pending
+              existing().applicantUid == request.auth.uid &&
+              existing().status == 'Beklemede' &&
+              incoming().status == 'Beklemede' &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['proposedFeeUsd', 'pitchNote', 'updatedAt'])
+            )
+          );
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(campaignId) &&
+          isValidId(applicationId) && (
+            (existing().applicantUid == request.auth.uid && existing().status == 'Beklemede') ||
+            isAdmin()
+          );
+      }
+    }
+
+    // 8. Direct Escrow Sponsorship Offers
+    match /offers/{offerId} {
+      allow get: if isVerifiedUser() && isValidId(offerId) && (
+        resource.data.brandUid == request.auth.uid ||
+        resource.data.recipientUid == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow list: if isVerifiedUser() && (
+        resource.data.brandUid == request.auth.uid ||
+        resource.data.recipientUid == request.auth.uid ||
+        isAdmin()
+      );
+
+      allow create: if isVerifiedUser() &&
+        isValidId(offerId) &&
+        isValidDirectOffer(incoming()) &&
+        incoming().brandUid == request.auth.uid &&
+        incoming().escrowStatus == 'Emanet Onayı Bekliyor' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(offerId) &&
+        isValidDirectOffer(incoming()) &&
+        incoming().brandUid == existing().brandUid &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().propertyId == existing().propertyId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (
+            // Action 1: Recipient accepts or declines pending offer
+            existing().recipientUid == request.auth.uid &&
+            existing().escrowStatus == 'Emanet Onayı Bekliyor' &&
+            incoming().escrowStatus in ['Emanet Hesabında Güvende', 'İptal Edildi'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['escrowStatus', 'updatedAt'])
+          ) ||
+          (
+            // Action 2: Brand completes escrow or cancels offer
+            existing().brandUid == request.auth.uid &&
+            existing().escrowStatus in ['Emanet Onayı Bekliyor', 'Emanet Hesabında Güvende'] &&
+            incoming().escrowStatus in ['Tamamlandı', 'İptal Edildi'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['escrowStatus', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // 9. Strategy & Demo Consultation Leads (Public Create, Strict Admin-Only PII Read/Manage)
+    match /consultationLeads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin();
+
+      allow create: if isValidId(leadId) &&
+        isValidConsultationLead(incoming()) &&
+        incoming().status == 'Yeni' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(leadId) &&
+        isValidConsultationLead(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+  }
+}

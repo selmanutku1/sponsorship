@@ -1,0 +1,506 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private authenticated user account containing PII and Sponsorship marketplace role configuration.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["brand", "athlete", "agent", "team_event"]
+        },
+        "companyOrOrg": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "industryOrSport": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "websiteUrl": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "onboardingCompleted": {
+          "type": "boolean"
+        },
+        "shortlistIds": {
+          "type": "array",
+          "description": "Bounded list of shortlisted marketplace profile IDs (max 50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "accountType",
+        "companyOrOrg",
+        "industryOrSport",
+        "websiteUrl",
+        "onboardingCompleted",
+        "shortlistIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TalentProfile": {
+      "title": "TalentProfile",
+      "description": "Publicly discoverable athlete, club, or event profile without PII.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "managerName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "roleOrLeague": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "entityType": {
+          "type": "string",
+          "enum": ["Sporcu", "Kulüp", "Etkinlik"]
+        },
+        "sport": {
+          "type": "string",
+          "enum": [
+            "Basketbol",
+            "Futbol",
+            "Tenis",
+            "Atletizm",
+            "Motor Sporları",
+            "Voleybol",
+            "Espor"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "socialHandle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "totalFollowers": {
+          "type": "number"
+        },
+        "engagementRate": {
+          "type": "number"
+        },
+        "startingBudgetUsd": {
+          "type": "number"
+        },
+        "channels": {
+          "type": "array",
+          "description": "Bounded list of sponsorship activation channels (1 to 8)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "draft"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["Doğrulama Bekliyor", "Doğrulandı"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "managerName",
+        "name",
+        "roleOrLeague",
+        "entityType",
+        "sport",
+        "location",
+        "bio",
+        "socialHandle",
+        "totalFollowers",
+        "engagementRate",
+        "startingBudgetUsd",
+        "channels",
+        "visibility",
+        "verificationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Open brand sponsorship brief published for athlete, agent, and club applications.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "sports": {
+          "type": "array",
+          "description": "Bounded list of target sport categories (1 to 7)."
+        },
+        "channels": {
+          "type": "array",
+          "description": "Bounded list of target channels (1 to 8)."
+        },
+        "budgetUsd": {
+          "type": "number"
+        },
+        "deadline": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Yayında", "Değerlendirmede", "Tamamlandı"]
+        },
+        "deliverableSummary": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "brandName",
+        "objective",
+        "sports",
+        "channels",
+        "budgetUsd",
+        "deadline",
+        "status",
+        "deliverableSummary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CampaignApplication": {
+      "title": "CampaignApplication",
+      "description": "Athlete, agent, or club pitch submitted to an open brand campaign brief.",
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignOwnerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicantUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sport": {
+          "type": "string",
+          "enum": [
+            "Basketbol",
+            "Futbol",
+            "Tenis",
+            "Atletizm",
+            "Motor Sporları",
+            "Voleybol",
+            "Espor"
+          ]
+        },
+        "followers": {
+          "type": "number"
+        },
+        "engagementRate": {
+          "type": "number"
+        },
+        "proposedFeeUsd": {
+          "type": "number"
+        },
+        "pitchNote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Beklemede", "Kısa Listede", "Onaylandı", "Reddedildi"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "campaignId",
+        "campaignOwnerId",
+        "applicantUid",
+        "propertyId",
+        "propertyName",
+        "sport",
+        "followers",
+        "engagementRate",
+        "proposedFeeUsd",
+        "pitchNote",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectOffer": {
+      "title": "DirectOffer",
+      "description": "Direct escrow sponsorship proposal sent from a brand to a talent profile.",
+      "type": "object",
+      "properties": {
+        "brandUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "recipientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "propertyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "sport": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "deliverableLabel": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "budgetUsd": {
+          "type": "number"
+        },
+        "campaignNote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "escrowStatus": {
+          "type": "string",
+          "enum": [
+            "Emanet Onayı Bekliyor",
+            "Emanet Hesabında Güvende",
+            "Tamamlandı",
+            "İptal Edildi"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandUid",
+        "brandName",
+        "recipientUid",
+        "propertyId",
+        "propertyName",
+        "sport",
+        "deliverableLabel",
+        "budgetUsd",
+        "campaignNote",
+        "escrowStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConsultationLead": {
+      "title": "ConsultationLead",
+      "description": "Strategy consultation and demo request submitted from the homepage contact form, readable only by platform admins.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "company": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "plan": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "budgetRange": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Yeni", "İletişime Geçildi", "Tamamlandı"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "company",
+        "plan",
+        "budgetRange",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserAccount",
+      "description": "Private user accounts and role onboarding metadata isolated by UID."
+    },
+    "/profiles/{profileId}": {
+      "schema": "TalentProfile",
+      "description": "Public athlete, club, and event marketplace profiles with admin verification status."
+    },
+    "/campaigns/{campaignId}": {
+      "schema": "Campaign",
+      "description": "Open brand sponsorship campaign briefs."
+    },
+    "/campaigns/{campaignId}/applications/{applicationId}": {
+      "schema": "CampaignApplication",
+      "description": "Subcollection of athlete, agent, and club applications bound to parent campaign."
+    },
+    "/offers/{offerId}": {
+      "schema": "DirectOffer",
+      "description": "Private direct sponsorship offers shared strictly between sender brand and recipient talent."
+    },
+    "/consultationLeads/{leadId}": {
+      "schema": "ConsultationLead",
+      "description": "Inbound strategy consultation and demo requests submitted via the homepage lead form (admin-read only)."
+    }
+  }
+}
